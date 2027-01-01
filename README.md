@@ -1,6 +1,12 @@
 # NZey Local Agent
 
-[English](README.md) | [简体中文](README.zh-CN.md)
+## Language / 语言
+
+**[English](README.md) · [简体中文（中文版）](README.zh-CN.md)**
+
+> This page is the English version. 中文版文档请打开
+> [README.zh-CN.md](README.zh-CN.md)，内容与英文版相同，
+> 包含 Windows、macOS、Android 和 Linux 的完整安装说明。
 
 A lightweight local agent that runs on your own device. It uses the
 decensored **Qwen3-4B-Instruct-2507-heretic** model in GGUF `Q4_K_M` format,

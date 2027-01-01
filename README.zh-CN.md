@@ -1,6 +1,12 @@
 # NZey Local Agent
 
-[English](README.md) | [简体中文](README.zh-CN.md)
+## 语言 / Language
+
+**[简体中文（中文版）](README.zh-CN.md) · [English](README.md)**
+
+> 本页是中文版。This page is the Chinese version. For English,
+> open [README.md](README.md). Both versions contain the complete
+> installation guides for Windows, macOS, Android, and Linux.
 
 一个在你自己设备上运行的轻量本地智能体。它使用去审查版
 **Qwen3-4B-Instruct-2507-heretic** 模型（GGUF `Q4_K_M` 格式），
