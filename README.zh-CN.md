@@ -8,7 +8,8 @@
 > open [README.md](README.md). Both versions contain the complete
 > installation guides for Windows, macOS, Android, and Linux.
 
-一个在你自己设备上运行的轻量本地智能体。它使用去审查版
+**无审查轻量本地智能体**，在你自己的设备上运行。
+它使用无审查（heretic / 去审查版）
 **Qwen3-4B-Instruct-2507-heretic** 模型（GGUF `Q4_K_M` 格式），
 由 **llama.cpp** 提供推理服务，上层是一个小巧的 Python 工具循环。
 
@@ -19,11 +20,23 @@
 > 状态：早期开发中，欢迎 Beta 测试者。功能可能还有粗糙之处，
 > 重要文件请提前备份。
 
+## 无审查模型
+
+是的，本项目**默认就是无审查的**。默认模型是
+Qwen3-4B-Instruct-2507 的 heretic（去审查）版本，
+与基础模型相比，拒绝行为大幅减少。这正是本项目的核心：
+一个完全在你设备上运行、没有常规内容拒绝的本地智能体。
+
+无审查不等于永远正确或毫无限制。模型仍可能偶尔拒绝、
+产生幻觉，或输出错误、冒犯的内容。工具审批和工作区沙箱
+仍然有效，你需要对自己运行和发布的内容负责。
+模型服务请保持在 `127.0.0.1`，不要暴露到互联网。
+
 ## 为什么选这个模型
 
 - 40 亿参数，非思考型指令微调，面向指令遵循和工具调用优化，
   智能体的每一步都比较快。
-- 去审查版本，拒绝行为明显减少。
+- 无审查 heretic 版本，拒绝行为大幅减少。
 - `Q4_K_M` GGUF 文件约 2.5 GB，普通笔记本和手机都能装下。
 - 原生上下文 256K，但实际使用建议 8K-16K。
 - 基础模型为 Apache-2.0 许可。模型权重单独下载，
@@ -450,7 +463,7 @@ python3 -m nzey_agent chat --base-url http://127.0.0.1:11434/v1
 - `--read-only` 完全阻止写入和 Shell 命令。
 - 文件内容和网页可能包含提示注入文本。系统提示词要求模型
   把它们当作数据，但小型本地模型仍可能被误导。请仔细审批。
-- 去审查模型的拒绝行为较少。输出可能错误、冒犯，
+- 无审查模型的拒绝行为大幅减少。输出可能错误、冒犯，
   或不适合直接执行。你需要对自己运行和发布的内容负责。
 - 除非你抓取网页或连接远程服务，聊天记录只保存在
   工作区的会话文件中。
@@ -540,7 +553,7 @@ python3 -m unittest discover -s tests -v
 ## 致谢与许可
 
 - 基础模型：Qwen 团队的 Qwen/Qwen3-4B-Instruct-2507，Apache-2.0。
-- 去审查版本：p-e-w/Qwen3-4B-Instruct-2507-heretic，Apache-2.0。
+- 无审查（heretic）版本：p-e-w/Qwen3-4B-Instruct-2507-heretic，Apache-2.0。
 - 默认 GGUF 量化：
   bartowski/p-e-w_Qwen3-4B-Instruct-2507-heretic-GGUF，Apache-2.0。
 - 推理引擎：llama.cpp，MIT。

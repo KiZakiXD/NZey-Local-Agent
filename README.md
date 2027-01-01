@@ -8,8 +8,9 @@
 > [README.zh-CN.md](README.zh-CN.md)，内容与英文版相同，
 > 包含 Windows、macOS、Android 和 Linux 的完整安装说明。
 
-A lightweight local agent that runs on your own device. It uses the
-decensored **Qwen3-4B-Instruct-2507-heretic** model in GGUF `Q4_K_M` format,
+**Uncensored lightweight local agent** that runs on your own device.
+It uses the uncensored (heretic / decensored)
+**Qwen3-4B-Instruct-2507-heretic** model in GGUF `Q4_K_M` format,
 served by **llama.cpp**, with a small Python tool loop on top.
 
 No cloud account and no API key are needed. After the model file is
@@ -19,11 +20,25 @@ only built-in tool that needs a network connection, and it asks first.
 > Status: early development. Beta testers are welcome. Expect rough edges,
 > and keep backups of files you care about.
 
+## Uncensored model
+
+Yes, this project is **uncensored by design**. The default model is the
+heretic (decensored) build of Qwen3-4B-Instruct-2507, so refusal
+behaviour is greatly reduced compared with the base model. That is the
+whole point of this project: a local agent that answers and works
+without the usual content refusals, running entirely on your device.
+
+Uncensored does not mean always correct or unlimited. The model can
+still refuse occasionally, hallucinate, or produce wrong or offensive
+output. Tool approvals and the workspace sandbox still apply, and you
+are responsible for what you run and publish. Keep the model server on
+`127.0.0.1`; do not expose it to the internet.
+
 ## Why this model
 
 - 4B parameters, non-thinking instruct tuning, built for instruction
   following and tool use, so agent steps stay fast.
-- Decensored build with reduced refusal behaviour.
+- Uncensored heretic build with greatly reduced refusal behaviour.
 - `Q4_K_M` GGUF file is about 2.5 GB, so it fits modest laptops and phones.
 - 256K native context, although 8K-16K is the practical setting here.
 - Apache-2.0 base model. Model weights are downloaded separately and are
@@ -461,7 +476,7 @@ under Ollama, switch back to llama-server.
 - File contents and web pages can contain prompt-injection text. The
   system prompt tells the model to treat them as data, but a small local
   model can still be fooled. Review approvals.
-- The decensored model has reduced refusal behaviour. Output can be
+- The uncensored model has greatly reduced refusal behaviour. Output can be
   wrong, offensive, or unsafe to act on. You are responsible for what
   you run and publish.
 - Chat history stays in the workspace session file unless you fetch web
@@ -556,7 +571,7 @@ run commands, or use the network must ask for approval by default.
 ## Credits and license
 
 - Base model: Qwen/Qwen3-4B-Instruct-2507 by the Qwen team, Apache-2.0.
-- Decensored build: p-e-w/Qwen3-4B-Instruct-2507-heretic, Apache-2.0.
+- Uncensored (heretic) build: p-e-w/Qwen3-4B-Instruct-2507-heretic, Apache-2.0.
 - Default GGUF quantization:
   bartowski/p-e-w_Qwen3-4B-Instruct-2507-heretic-GGUF, Apache-2.0.
 - Inference engine: llama.cpp, MIT.
