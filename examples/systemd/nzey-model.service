@@ -1,0 +1,13 @@
+[Unit]
+Description=NZey local model server
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/NZey-Local-Agent
+ExecStart=/usr/bin/python3 -m nzey_agent serve --ctx 16384
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target

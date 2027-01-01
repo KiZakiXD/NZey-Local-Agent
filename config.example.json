@@ -1,0 +1,10 @@
+{
+    "approval": "ask",
+    "base_url": "http://127.0.0.1:8080/v1",
+    "max_steps": 20,
+    "max_tokens": 1024,
+    "model": "qwen3-4b-heretic",
+    "temperature": 0.3,
+    "timeout": 600,
+    "workspace": "."
+}

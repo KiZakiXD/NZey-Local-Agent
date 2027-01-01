@@ -1,0 +1,8 @@
+# Optional Ollama route. Download the GGUF file first, then run:
+#   ollama create qwen3-4b-heretic -f Modelfile
+# Point the agent at Ollama with:
+#   python -m nzey_agent chat --base-url http://127.0.0.1:11434/v1
+FROM ./qwen3-4b-instruct-2507-heretic-Q4_K_M.gguf
+PARAMETER num_ctx 16384
+PARAMETER temperature 0.3
+PARAMETER top_p 0.9
