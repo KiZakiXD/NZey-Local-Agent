@@ -10,13 +10,17 @@ from pathlib import Path
 from . import __version__
 from .agent import Agent
 from .client import ChatClient, ModelServerError
-from .config import DEFAULT_HF_REPO, DEFAULT_QUANT, load_config
+from .config import MODEL_PROFILES, load_config
 from .tools import WorkspaceTools
 
 COMMANDS = {"chat", "serve", "doctor", "tools"}
 
 
 def _add_agent_options(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument(
+        "--profile", choices=sorted(MODEL_PROFILES),
+        help="Model profile: qwen (default), deepseek, or deepseek-lite",
+    )
     parser.add_argument("--config", help="Path to config.json")
     parser.add_argument("--base-url", help="Model server base URL")
     parser.add_argument("--model", help="Model name or server alias")
@@ -46,7 +50,7 @@ def _add_agent_options(parser: argparse.ArgumentParser) -> None:
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="nzey-agent",
-        description="Lightweight local agent for a GGUF model served by llama.cpp.",
+        description="Uncensored lightweight local agent (Qwen and DeepSeek profiles) for a GGUF model served by llama.cpp.",
     )
     parser.add_argument("--version", action="version",
                         version=f"NZey Local Agent {__version__}")
@@ -59,18 +63,26 @@ def build_parser() -> argparse.ArgumentParser:
     run.add_argument("task", nargs="+")
     _add_agent_options(run)
 
-    serve = sub.add_parser("serve", help="Start llama-server with the default model")
-    serve.add_argument("--hf-repo", default=DEFAULT_HF_REPO)
-    serve.add_argument("--quant", default=DEFAULT_QUANT)
+    serve = sub.add_parser("serve", help="Start llama-server with a model profile")
+    serve.add_argument(
+        "--profile", choices=sorted(MODEL_PROFILES), default="qwen",
+        help="Model profile: qwen (default), deepseek, or deepseek-lite",
+    )
+    serve.add_argument("--hf-repo", default=None,
+                       help="Override the profile Hugging Face repo")
+    serve.add_argument("--quant", default=None,
+                       help="Override the profile quantization")
     serve.add_argument("--model-file", help="Use a local .gguf file instead")
-    serve.add_argument("--ctx", type=int, default=16384)
+    serve.add_argument("--ctx", type=int, default=None,
+                       help="Context size; defaults to the profile value")
     serve.add_argument("--host", default="127.0.0.1")
     serve.add_argument("--port", type=int, default=8080)
     serve.add_argument("--threads", type=int, default=0,
                        help="CPU threads; 0 lets llama.cpp decide")
     serve.add_argument("--gpu-layers", type=int, default=None,
                        help="Layers to offload to GPU, for example 99")
-    serve.add_argument("--alias", default="qwen3-4b-heretic")
+    serve.add_argument("--alias", default=None,
+                       help="Server model alias; defaults to the profile value")
     serve.add_argument("--dry-run", action="store_true",
                        help="Print the server command without running it")
 
@@ -89,6 +101,7 @@ def _config_from_args(args):
     if getattr(args, "read_only", False):
         approval = "readonly"
     overrides = {
+        "profile": getattr(args, "profile", None),
         "base_url": getattr(args, "base_url", None),
         "model": getattr(args, "model", None),
         "workspace": getattr(args, "workspace", None),
@@ -146,7 +159,7 @@ def _chat(args) -> int:
             print("Session cleared.")
             continue
         if task == "/model":
-            print(f"{agent.config.model} at {agent.config.base_url}")
+            print(f"{agent.config.profile}: {agent.config.model} at {agent.config.base_url}")
             continue
         try:
             print("\nAgent:", agent.run(task))
@@ -164,16 +177,21 @@ def _serve_command(args, assume_binary: str | None = None) -> list[str] | None:
     else:
         return None
 
+    profile = MODEL_PROFILES[getattr(args, "profile", None) or "qwen"]
+    hf_repo = getattr(args, "hf_repo", None) or profile["hf_repo"]
+    quant = getattr(args, "quant", None) or profile["quant"]
+    ctx = getattr(args, "ctx", None) or profile["ctx"]
+    alias = getattr(args, "alias", None) or profile["model"]
     if args.model_file:
         command += ["-m", args.model_file]
     else:
-        command += ["-hf", f"{args.hf_repo}:{args.quant}"]
+        command += ["-hf", f"{hf_repo}:{quant}"]
     command += [
-        "-c", str(args.ctx),
+        "-c", str(ctx),
         "--jinja",
         "--host", args.host,
         "--port", str(args.port),
-        "--alias", args.alias,
+        "--alias", alias,
     ]
     if args.threads:
         command += ["-t", str(args.threads)]
@@ -242,7 +260,7 @@ def _doctor(args) -> int:
         print(f"Models: {', '.join(models) if models else '(none reported)'}")
     except ModelServerError as exc:
         print(f"Model server: not reachable at {config.base_url}")
-        print("  Start it in another terminal with: python -m nzey_agent serve")
+        print(f"  Start it in another terminal with: python -m nzey_agent serve --profile {config.profile}")
         print(f"  Details: {exc}")
         return 1
     return 0

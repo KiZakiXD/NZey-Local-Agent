@@ -11,6 +11,21 @@ from .config import Config
 from .tools import Tool, ToolRegistry, WorkspaceTools, clip
 
 TOOL_CALL_RE = re.compile(r"<tool_call>\s*(\{.*?\})\s*</tool_call>", re.DOTALL)
+THINK_RE = re.compile(r"<think>.*?</think>", re.DOTALL | re.IGNORECASE)
+
+
+def strip_think(content: str) -> str:
+    """Remove DeepSeek-style reasoning blocks from visible content.
+
+    Reasoning models emit <think>...</think> before the answer or tool
+    call. Keeping it would bloat the session and show raw reasoning as
+    the final answer, so only the part after it is kept.
+    """
+    cleaned = THINK_RE.sub("", content or "")
+    # Unclosed think block: the model ran out of output while reasoning.
+    if "<think>" in cleaned.lower():
+        cleaned = re.split(r"<think>", cleaned, flags=re.IGNORECASE)[0]
+    return cleaned.strip()
 
 
 def parse_text_tool_calls(content: str) -> list[dict]:
@@ -160,7 +175,8 @@ class Agent:
                 temperature=self.config.temperature,
                 max_tokens=self.config.max_tokens,
             )
-            content = message.get("content") or ""
+            raw_content = message.get("content") or ""
+            content = strip_think(raw_content)
             tool_calls = message.get("tool_calls") or parse_text_tool_calls(content)
 
             assistant_message: dict = {"role": "assistant", "content": content}
@@ -170,7 +186,12 @@ class Agent:
 
             if not tool_calls:
                 self.save_session()
-                return content.strip()
+                if content:
+                    return content
+                return (
+                    "The model stopped while reasoning and gave no final "
+                    "answer. Try again, or raise --max-tokens."
+                )
 
             for call in tool_calls:
                 result = self._execute(call, step)

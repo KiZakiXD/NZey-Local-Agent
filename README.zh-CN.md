@@ -2,15 +2,16 @@
 
 ## 语言 / Language
 
-**[简体中文（中文版）](README.zh-CN.md) · [English](README.md)**
+**[简体中文（中文版）](README.zh-CN.md) · [English](README.en.md) · [中文 + English](README.md)**
 
-> 本页是中文版。This page is the Chinese version. For English,
-> open [README.md](README.md). Both versions contain the complete
-> installation guides for Windows, macOS, Android, and Linux.
+> 本页是中文版。For English, open [README.en.md](README.en.md),
+> or open [README.md](README.md) for Chinese first with English below.
 
 **无审查轻量本地智能体**，在你自己的设备上运行。
-它使用无审查（heretic / 去审查版）
-**Qwen3-4B-Instruct-2507-heretic** 模型（GGUF `Q4_K_M` 格式），
+它有两个无审查模型配置：轻量默认的
+**Qwen3-4B-Instruct-2507-heretic**，以及推理更强的
+**DeepSeek-R1-0528-Qwen3-8B-heretic**（另有适合手机的
+DeepSeek lite 小配置）。模型使用 GGUF `Q4_K_M` 格式，
 由 **llama.cpp** 提供推理服务，上层是一个小巧的 Python 工具循环。
 
 不需要云账号，也不需要 API 密钥。模型文件下载一次之后，
@@ -31,6 +32,35 @@ Qwen3-4B-Instruct-2507 的 heretic（去审查）版本，
 产生幻觉，或输出错误、冒犯的内容。工具审批和工作区沙箱
 仍然有效，你需要对自己运行和发布的内容负责。
 模型服务请保持在 `127.0.0.1`，不要暴露到互联网。
+
+## 模型配置
+
+| 配置 | 模型 | 文件 | 内存参考 | 适合 |
+| --- | --- | --- | --- | --- |
+| `qwen`（默认） | Qwen3-4B-Instruct-2507-heretic | 约 2.5 GB | 8 GB | 快速工具循环、手机、8 GB 笔记本 |
+| `deepseek` | DeepSeek-R1-0528-Qwen3-8B-heretic | 约 5.0 GB | 12 GB 舒适 | 更强推理、更难的任务 |
+| `deepseek-lite` | DeepSeek-R1-Distill-Qwen-1.5B-heretic | 约 1.0 GB | 4-6 GB | 手机和低内存设备，回答较弱 |
+
+三个配置都是无审查 heretic 版本。Qwen 直接回答、没有长推理，
+所以工具步骤快。DeepSeek 会先在 `<think>` 块中推理；
+智能体会把这些块从可见回答和会话中去掉，
+但每一步更慢、占用内存更多。
+
+DeepSeek 版本：
+
+```bash
+# 终端 1：DeepSeek 模型服务（首次运行下载约 5.0 GB）
+python3 -m nzey_agent serve --profile deepseek
+
+# 终端 2：使用 DeepSeek 配置的智能体
+python3 -m nzey_agent doctor --profile deepseek
+python3 -m nzey_agent chat --profile deepseek
+```
+
+Windows 和 Android Termux 请使用 `python`，不要用 `python3`。
+在 Android 上，完整 DeepSeek 配置很重：请使用
+`--profile deepseek-lite`；只有内存充足的手机才尝试
+`serve --profile deepseek --ctx 4096`。发热和步骤缓慢是正常现象。
 
 ## 为什么选这个模型
 
@@ -69,6 +99,8 @@ Qwen3-4B-Instruct-2507-heretic Q4_K_M（GGUF 本地文件）
 ## 功能
 
 - 交互式聊天和一次性任务模式
+- Qwen、DeepSeek 和 DeepSeek lite 三种无审查模型配置
+- DeepSeek 的 `<think>` 推理块会从回答和会话中去掉
 - 沙箱文件工具：列出、读取、写入、编辑、搜索
 - 带审批和超时的 Shell 命令工具
 - 带审批的网页抓取
@@ -382,6 +414,7 @@ python3 -m nzey_agent run --max-steps 40 "重构解析器并运行测试"
 
 | 设置 | 参数 | 环境变量 | 默认值 |
 | --- | --- | --- | --- |
+| 模型配置 | `--profile` | `NZEY_AGENT_PROFILE` | `qwen` |
 | 服务地址 | `--base-url` | `NZEY_AGENT_BASE_URL` | `http://127.0.0.1:8080/v1` |
 | 模型名称 | `--model` | `NZEY_AGENT_MODEL` | `qwen3-4b-heretic` |
 | 工作区 | `--workspace` | `NZEY_AGENT_WORKSPACE` | `.` |
@@ -525,8 +558,9 @@ NZey-Local-Agent/
   scripts/       Windows、macOS/Linux、Termux 安装辅助脚本
   examples/      自定义工具插件和 systemd 服务
   Modelfile      可选 Ollama 方式
-  README.md      英文文档
-  README.zh-CN.md
+  README.md      中文在上，英文在下
+  README.zh-CN.md  仅中文
+  README.en.md     仅英文
 ```
 
 ## 开发
@@ -556,6 +590,10 @@ python3 -m unittest discover -s tests -v
 - 无审查（heretic）版本：p-e-w/Qwen3-4B-Instruct-2507-heretic，Apache-2.0。
 - 默认 GGUF 量化：
   bartowski/p-e-w_Qwen3-4B-Instruct-2507-heretic-GGUF，Apache-2.0。
+- DeepSeek 基础模型：deepseek-ai/DeepSeek-R1-0528-Qwen3-8B，MIT。
+  无审查 GGUF：richardyoung/DeepSeek-R1-0528-Qwen3-8B-heretic-GGUF，MIT。
+- DeepSeek lite 基础模型：deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B，MIT。
+  无审查 GGUF：saidutta69/DeepSeek-R1-Distill-Qwen-1.5B-heretic。
 - 推理引擎：llama.cpp，MIT。
 
 链接见 `NOTICE.md`。本仓库代码使用 MIT 许可，见 `LICENSE`。

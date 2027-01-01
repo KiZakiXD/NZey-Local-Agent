@@ -1,0 +1,9 @@
+# Optional Ollama route for the DeepSeek profile.
+# Download the GGUF file first, then run:
+#   ollama create deepseek-r1-8b-heretic -f Modelfile.deepseek
+# Point the agent at Ollama with:
+#   python -m nzey_agent chat --profile deepseek --base-url http://127.0.0.1:11434/v1
+FROM ./DeepSeek-R1-0528-Qwen3-8B-heretic-Q4_K_M.gguf
+PARAMETER num_ctx 8192
+PARAMETER temperature 0.6
+PARAMETER top_p 0.95

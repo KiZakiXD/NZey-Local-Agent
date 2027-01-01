@@ -8,8 +8,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from nzey_agent.agent import Agent, parse_text_tool_calls, trim_messages
-from nzey_agent.config import Config
+from nzey_agent.agent import Agent, parse_text_tool_calls, strip_think, trim_messages
+from nzey_agent.config import Config, load_config
 from nzey_agent.tools import WorkspaceTools
 
 
@@ -138,6 +138,29 @@ class AgentTests(unittest.TestCase):
         self.assertEqual(trimmed[0]["role"], "system")
         self.assertEqual(trimmed[-1]["content"], "latest")
         self.assertNotEqual(trimmed[1]["role"], "tool")
+
+    def test_deepseek_profile_defaults(self):
+        config = load_config("/nonexistent/config.json", {"profile": "deepseek"})
+        self.assertEqual(config.profile, "deepseek")
+        self.assertEqual(config.model, "deepseek-r1-8b-heretic")
+        self.assertEqual(config.temperature, 0.6)
+        self.assertEqual(config.max_tokens, 2048)
+        lite = load_config("/nonexistent/config.json", {"profile": "deepseek-lite"})
+        self.assertEqual(lite.model, "deepseek-r1-1.5b-heretic")
+        with self.assertRaises(ValueError):
+            load_config("/nonexistent/config.json", {"profile": "nope"})
+
+    def test_strip_think_blocks(self):
+        self.assertEqual(
+            strip_think("<think>long reasoning</think>Final answer."),
+            "Final answer.",
+        )
+        self.assertEqual(strip_think("<think>unfinished reasoning"), "")
+        calls = parse_text_tool_calls(strip_think(
+            '<think>plan</think><tool_call>{"name": "list_files", '
+            '"arguments": {}}</tool_call>'
+        ))
+        self.assertEqual(calls[0]["function"]["name"], "list_files")
 
 
 if __name__ == "__main__":
